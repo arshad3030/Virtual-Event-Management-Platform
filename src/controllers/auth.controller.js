@@ -1,10 +1,11 @@
 const authService = require('../services/auth.service');
+const STATUS_CODES = require('../config/statusCodes');
 
 async function register(req, res, next) {
   try {
     const { email, password, name, role } = req.body;
     const user = await authService.registerUser({ email, password, name, role });
-    res.status(201).json({ message: 'User registered successfully', user });
+    res.status(STATUS_CODES.CREATED).json({ message: 'User registered successfully', user });
   } catch (error) {
     next(error);
   }

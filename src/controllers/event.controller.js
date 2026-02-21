@@ -1,10 +1,11 @@
 const eventService = require('../services/event.service');
 const emailService = require('../services/email.service');
+const STATUS_CODES = require('../config/statusCodes');
 
 async function createEvent(req, res, next) {
   try {
     const event = await eventService.createEvent(req.body, req.user._id);
-    res.status(201).json({ message: 'Event created successfully', event });
+    res.status(STATUS_CODES.CREATED).json({ message: 'Event created successfully', event });
   } catch (error) {
     next(error);
   }
@@ -27,7 +28,7 @@ async function getEventById(req, res, next) {
   try {
     const event = await eventService.getEventById(req.params.id);
     if (!event) {
-      return res.status(404).json({ error: 'Event not found' });
+      return res.status(STATUS_CODES.NOT_FOUND).json({ error: 'Event not found' });
     }
     res.json(event);
   } catch (error) {
@@ -67,7 +68,7 @@ async function registerForEvent(req, res, next) {
       event.date
     );
 
-    res.status(201).json({
+    res.status(STATUS_CODES.CREATED).json({
       message: 'Successfully registered for event. Confirmation email sent.',
       event
     });

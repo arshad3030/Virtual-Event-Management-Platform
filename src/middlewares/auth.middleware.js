@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const { loadConfig } = require("../config/env");
+const STATUS_CODES = require("../config/statusCodes");
 const User = require("../models/user.model");
 
 const authenticate = async (req, res, next) => {
@@ -10,7 +11,7 @@ const authenticate = async (req, res, next) => {
       : null;
     if (!token) {
       return res
-        .status(401)
+        .status(STATUS_CODES.UNAUTHORIZED)
         .json({ error: "Access denied. No token provided." });
     }
 
@@ -19,17 +20,17 @@ const authenticate = async (req, res, next) => {
 
     const user = await User.findById(decoded.userId).select("-password");
     if (!user) {
-      return res.status(401).json({ error: "User not found." });
+      return res.status(STATUS_CODES.UNAUTHORIZED).json({ error: "User not found." });
     }
 
     req.user = user;
     next();
   } catch (error) {
     if (error.name === "JsonWebTokenError") {
-      return res.status(401).json({ error: "Invalid token." });
+      return res.status(STATUS_CODES.UNAUTHORIZED).json({ error: "Invalid token." });
     }
     if (error.name === "TokenExpiredError") {
-      return res.status(401).json({ error: "Token expired." });
+      return res.status(STATUS_CODES.UNAUTHORIZED).json({ error: "Token expired." });
     }
     next(error);
   }
@@ -38,7 +39,7 @@ const authenticate = async (req, res, next) => {
 const authorizeOrganizer = (req, res, next) => {
   if (req.user?.role !== "organizer") {
     return res
-      .status(403)
+      .status(STATUS_CODES.FORBIDDEN)
       .json({ error: "Access denied. Organizer role required." });
   }
   next();

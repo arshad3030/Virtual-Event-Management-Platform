@@ -1,4 +1,5 @@
 const Event = require('../models/event.model');
+const STATUS_CODES = require('../config/statusCodes');
 
 async function createEvent(eventData, organizerId) {
   const event = await Event.create({
@@ -38,7 +39,7 @@ async function updateEvent(eventId, updates, organizerId) {
 
   if (!event) {
     const error = new Error('Event not found or you are not authorized to update it');
-    error.statusCode = 404;
+    error.statusCode = STATUS_CODES.NOT_FOUND;
     throw error;
   }
   return event;
@@ -48,7 +49,7 @@ async function deleteEvent(eventId, organizerId) {
   const result = await Event.findOneAndDelete({ _id: eventId, organizer: organizerId });
   if (!result) {
     const error = new Error('Event not found or you are not authorized to delete it');
-    error.statusCode = 404;
+    error.statusCode = STATUS_CODES.NOT_FOUND;
     throw error;
   }
   return result;
@@ -58,7 +59,7 @@ async function registerForEvent(eventId, userId) {
   const event = await Event.findById(eventId);
   if (!event) {
     const error = new Error('Event not found');
-    error.statusCode = 404;
+    error.statusCode = STATUS_CODES.NOT_FOUND;
     throw error;
   }
 
@@ -67,7 +68,7 @@ async function registerForEvent(eventId, userId) {
   );
   if (alreadyRegistered) {
     const error = new Error('Already registered for this event');
-    error.statusCode = 409;
+    error.statusCode = STATUS_CODES.CONFLICT;
     throw error;
   }
 

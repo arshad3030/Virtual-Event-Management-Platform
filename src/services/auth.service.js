@@ -1,6 +1,7 @@
-const jwt = require('jsonwebtoken');
-const { loadConfig } = require('../config/env');
-const User = require('../models/user.model');
+const jwt = require("jsonwebtoken");
+const { loadConfig } = require("../config/env");
+const STATUS_CODES = require("../config/statusCodes");
+const User = require("../models/user.model");
 
 async function registerUser(userData) {
   const user = await User.create(userData);
@@ -8,23 +9,23 @@ async function registerUser(userData) {
 }
 
 async function loginUser(email, password) {
-  const user = await User.findOne({ email }).select('+password');
+  const user = await User.findOne({ email }).select("+password");
   if (!user) {
-    const error = new Error('Invalid email or password');
-    error.statusCode = 401;
+    const error = new Error("Invalid email or password");
+    error.statusCode = STATUS_CODES.UNAUTHORIZED;
     throw error;
   }
 
   const isMatch = await user.comparePassword(password);
   if (!isMatch) {
-    const error = new Error('Invalid email or password');
-    error.statusCode = 401;
+    const error = new Error("Invalid email or password");
+    error.statusCode = STATUS_CODES.UNAUTHORIZED;
     throw error;
   }
 
   const config = loadConfig();
   const token = jwt.sign({ userId: user._id }, config.jwtSecret, {
-    expiresIn: '7d'
+    expiresIn: "1h",
   });
 
   const userObj = user.toObject();
@@ -34,5 +35,5 @@ async function loginUser(email, password) {
 
 module.exports = {
   registerUser,
-  loginUser
+  loginUser,
 };
